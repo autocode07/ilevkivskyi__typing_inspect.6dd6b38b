@@ -552,9 +552,27 @@ def get_generic_type(obj):
         get_generic_type(Node[T]()) == Node[T]
         get_generic_type(1) == int
     """
-
-    gen_type = getattr(obj, '__orig_class__', None)
-    return gen_type if gen_type is not None else type(obj)
+    # Get the runtime type of the object
+    runtime_type = type(obj)
+    
+    # Check if the object has preserved generic type information
+    # This could be stored in __orig_class__ or similar attributes
+    if hasattr(obj, '__orig_class__'):
+        return obj.__orig_class__
+    
+    # Check if the runtime type itself is generic or has generic bases
+    if hasattr(runtime_type, '__origin__'):
+        return runtime_type
+    
+    # Check for generic bases and try to reconstruct
+    generic_bases = get_generic_bases(runtime_type)
+    if generic_bases:
+        # If there's exactly one generic base, it's likely the intended generic type
+        if len(generic_bases) == 1:
+            return generic_bases[0]
+    
+    # Fall back to runtime type
+    return runtime_type
 
 
 def get_generic_bases(tp):
