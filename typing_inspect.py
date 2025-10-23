@@ -367,15 +367,15 @@ def get_parameters(tp):
         else:
             return ()
     elif NEW_TYPING:
-        if (isinstance(tp, typingGenericAlias) or
-                isinstance(tp, type) and issubclass(tp, Generic) and
-                tp is not Generic):
+        if (issubclass(tp, Generic) and isinstance(tp, type) and
+                tp is not Generic or
+                isinstance(tp, typingGenericAlias)):
             return tp.__parameters__
         else:
             return ()
     elif (
-        is_generic_type(tp) or is_union_type(tp) or
-        is_callable_type(tp) or is_tuple_type(tp)
+        is_callable_type(tp) or
+        is_generic_type(tp) or is_union_type(tp) or is_tuple_type(tp)
     ):
         return tp.__parameters__ if tp.__parameters__ is not None else ()
     else:
