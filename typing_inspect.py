@@ -692,12 +692,12 @@ def _subs_tree(cls, tvars=None, args=None):
         if is_union_type(cls):
             cls_args = cls.__union_params__
         elif is_tuple_type(cls):
-            cls_args = cls.__tuple_params__
-        else:
             try:
                 cls_args = cls.__args__
             except AttributeError:
                 cls_args = ()
+        else:
+            cls_args = cls.__tuple_params__
         return cls_args if cls_args is not None else ()
 
     for arg in _get_args(cls):
