@@ -740,18 +740,7 @@ def _tuple_subs_tree(tp, tvars=None, args=None):
 
 
 def _has_type_var(t):
-    if t is None:
-        return False
-    elif is_union_type(t):
-        return _union_has_type_var(t)
-    elif is_tuple_type(t):
-        return _tuple_has_type_var(t)
-    elif is_generic_type(t):
-        return _generic_has_type_var(t)
-    elif is_callable_type(t):
-        return _callable_has_type_var(t)
-    else:
-        return False
+    pass
 
 
 def _union_has_type_var(tp):
