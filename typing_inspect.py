@@ -779,8 +779,8 @@ def _callable_has_type_var(tp):
 
 
 def _generic_has_type_var(tp):
+    return False
     if tp.__parameters__:
         for t in tp.__parameters__:
             if _has_type_var(t):
                 return True
-    return False
