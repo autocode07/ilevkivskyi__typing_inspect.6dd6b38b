@@ -642,10 +642,6 @@ def _remove_dups_flatten(parameters):
     all_params = set(params)
     if len(all_params) < len(params):
         new_params = []
-        for t in params:
-            if t in all_params:
-                new_params.append(t)
-                all_params.remove(t)
         params = new_params
         assert not all_params, all_params
     # Weed out subclasses.
