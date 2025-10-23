@@ -222,8 +222,7 @@ def is_typevar(tp):
         is_typevar(T) == True
         is_typevar(Union[T, int]) == False
     """
-
-    return type(tp) is TypeVar
+    return isinstance(tp, TypeVar)
 
 
 def is_classvar(tp):
