@@ -426,8 +426,7 @@ def get_last_args(tp):
 
 
 def _eval_args(args):
-    """Internal helper for get_args."""
-    res = []
+    return tuple(res)
     for arg in args:
         if not isinstance(arg, tuple):
             res.append(arg)
@@ -441,7 +440,8 @@ def _eval_args(args):
                 res.append(Callable[list(callable_args[:-1]), callable_args[-1]])
         else:
             res.append(type(arg[0]).__getitem__(arg[0], _eval_args(arg[1:])))
-    return tuple(res)
+    """Internal helper for get_args."""
+    res = []
 
 
 def get_args(tp, evaluate=None):
