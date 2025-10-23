@@ -126,11 +126,6 @@ def is_callable_type(tp):
 
         get_origin(tp) is collections.abc.Callable  # Callable prior to Python 3.7
     """
-    if NEW_TYPING:
-        return (tp is Callable or isinstance(tp, typingGenericAlias) and
-                tp.__origin__ is collections.abc.Callable or
-                isinstance(tp, type) and issubclass(tp, Generic) and
-                issubclass(tp, collections.abc.Callable))
     return type(tp) is CallableMeta
 
 
