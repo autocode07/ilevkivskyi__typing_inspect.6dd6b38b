@@ -725,10 +725,55 @@ def _union_subs_tree(tp, tvars=None, args=None):
 
 def _generic_subs_tree(tp, tvars=None, args=None):
     """ backport of GenericMeta._subs_tree """
-    if tp.__origin__ is None:
+    if tvars is None:
+        tvars = []
+    if args is None:
+        args = []
+    
+    # If no type variables to substitute, return as is
+    if not tvars:
         return tp
-    tree_args = _subs_tree(tp, tvars, args)
-    return (_gorg(tp),) + tuple(tree_args)
+    
+    # If tp is a type variable, substitute it
+    if hasattr(tp, '__name__') and tp in tvars:
+        return args[tvars.index(tp)]
+    
+    # If tp has __origin__ (like List[T], Dict[K,V], etc.)
+    if hasattr(tp, '__origin__'):
+        origin = tp.__origin__
+        if hasattr(tp, '__args__') and tp.__args__:
+            # Recursively substitute in the arguments
+            new_args = tuple(_generic_subs_tree(arg, tvars, args) for arg in tp.__args__)
+            # Reconstruct the generic type with substituted arguments
+            if hasattr(origin, '__getitem__'):
+                try:
+                    return origin[new_args] if len(new_args) > 1 else origin[new_args[0]]
+                except (TypeError, AttributeError):
+                    return tp
+            else:
+                return tp
+        else:
+            return tp
+    
+    # If tp has __parameters__ (generic class with type parameters)
+    if hasattr(tp, '__parameters__') and tp.__parameters__:
+        # This is a generic class, check if any of its parameters need substitution
+        new_params = []
+        changed = False
+        for param in tp.__parameters__:
+            if param in tvars:
+                new_params.append(args[tvars.index(param)])
+                changed = True
+            else:
+                new_params.append(param)
+        
+        if changed and hasattr(tp, '__getitem__'):
+            try:
+                return tp[tuple(new_params)] if len(new_params) > 1 else tp[new_params[0]]
+            except (TypeError, AttributeError):
+                return tp
+    
+    return tp
 
 
 def _tuple_subs_tree(tp, tvars=None, args=None):
