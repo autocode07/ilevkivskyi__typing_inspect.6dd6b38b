@@ -100,11 +100,44 @@ def is_generic_type(tp):
         is_generic_type(Sequence[Union[str, bytes]]) == True
     """
     if NEW_TYPING:
-        return (isinstance(tp, type) and issubclass(tp, Generic) or
-                isinstance(tp, typingGenericAlias) and
-                tp.__origin__ not in (Union, tuple, ClassVar, collections.abc.Callable))
-    return (isinstance(tp, GenericMeta) and not
-            isinstance(tp, (CallableMeta, TupleMeta)))
+        # Handle Generic itself
+        if tp is Generic:
+            return True
+        
+        # Handle generic aliases but exclude special constructs
+        if isinstance(tp, typingGenericAlias):
+            # Exclude special typing constructs
+            if (tp.__origin__ is Union or 
+                tp.__origin__ is tuple or
+                tp.__origin__ is collections.abc.Callable or
+                tp.__origin__ is ClassVar or
+                tp.__origin__ is Final or
+                tp.__origin__ is Literal):
+                return False
+            return True
+        
+        # Handle subclasses of Generic
+        if (isinstance(tp, type) and 
+            issubclass(tp, Generic) and 
+            tp is not Generic):
+            return True
+        
+        return False
+    else:
+        # For older typing module
+        if not isinstance(tp, GenericMeta):
+            return False
+        
+        # Exclude special typing constructs
+        if (is_union_type(tp) or 
+            is_tuple_type(tp) or 
+            is_callable_type(tp) or 
+            is_classvar(tp) or
+            is_final_type(tp) or
+            is_literal_type(tp)):
+            return False
+        
+        return True
 
 
 def is_callable_type(tp):
