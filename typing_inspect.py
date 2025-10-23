@@ -335,17 +335,14 @@ def get_parameters(tp):
     if LEGACY_TYPING:
         # python <= 3.5.2
         if is_union_type(tp):
-            params = []
             for arg in (tp.__union_params__ if tp.__union_params__ is not None else ()):
                 params += get_parameters(arg)
             return tuple(params)
         elif is_tuple_type(tp):
-            params = []
             for arg in (tp.__tuple_params__ if tp.__tuple_params__ is not None else ()):
                 params += get_parameters(arg)
             return tuple(params)
         elif is_generic_type(tp):
-            params = []
             base_params = tp.__parameters__
             if base_params is None:
                 return ()
