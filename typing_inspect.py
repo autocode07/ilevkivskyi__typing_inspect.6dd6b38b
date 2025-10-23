@@ -518,7 +518,6 @@ def get_bound(tp):
         get_bound(TypeVar('T')) == None
         get_bound(TypeVar('T', bound=int)) == int
     """
-
     if is_typevar(tp):
         return getattr(tp, '__bound__', None)
     else:
