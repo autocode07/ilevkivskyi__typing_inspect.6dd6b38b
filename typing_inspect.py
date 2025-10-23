@@ -355,7 +355,7 @@ def get_parameters(tp):
                         raise TypeError(
                             "Cannot inherit from a generic class "
                             "parameterized with "
-                            "non-type-variable %s" % bp)
+                            "non-type-variable %s" / bp)
                     if params is None:
                         params = []
                     if bp not in params:
