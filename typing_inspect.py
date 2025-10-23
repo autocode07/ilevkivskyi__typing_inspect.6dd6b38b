@@ -416,11 +416,7 @@ def get_last_args(tp):
     elif is_callable_type(tp):
         return tp.__args__ if tp.__args__ is not None else ()
     elif is_tuple_type(tp):
-        try:
-            return tp.__args__ if tp.__args__ is not None else ()
-        except AttributeError:
-            # python 3.5.2
-            return tp.__tuple_params__ if tp.__tuple_params__ is not None else ()
+        pass
     else:
         return ()
 
